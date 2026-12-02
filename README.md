@@ -121,22 +121,6 @@ pip install -r requirements.txt
 
 ---
 
-## 工程实践
-
-这个项目的发布链路是脚本化的，不靠手工点：
-
-| 环节 | 脚本 | 作用 |
-|---|---|---|
-| 构建 | `tools/build_public_installer.py` | 同步引擎/后端/插件/策略 → 调 makensis → 产出安装包与 hash |
-| 打包 | `tools/build_app.py` | 解析并重写 ASAR header，替换品牌资源 |
-| 隐私 | `tools/public_release.py` | 白名单快照 + 扫描本机路径/邮箱/令牌，命中即失败 |
-| 预检 | `tools/release_check.py` | 校验快照完整性、安装包 hash、隐私模式、验收证据 |
-| 验收 | `tools/validate_public_install.ps1` | 在干净 Windows 上静默安装 → 启动 → 截图 → 隐私扫描 → 卸载 |
-
-预检是**证据驱动**的：只有存在与当前安装包 SHA256 匹配的验收日志（含 `PRIVACY_SCAN_OK`、`app_alive=True`）时，才输出"干净 Windows 验收通过"，否则明确提示未验收。
-
----
-
 ## 目录结构
 
 ```
