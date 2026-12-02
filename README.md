@@ -157,6 +157,8 @@ python -m pytest tests -q
 
 覆盖涨跌停判定、K 线预处理、MA20 信号与回测记账。CI 在 Windows 上跑 Python 3.12 与 3.13 两套。
 
+Windows 安装包通过 [SignPath Foundation](https://signpath.org/) 的免费 OSS 代码签名计划签名。
+
 ## 参与
 
 - 想改代码：[CONTRIBUTING.md](CONTRIBUTING.md)

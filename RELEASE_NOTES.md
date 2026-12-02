@@ -34,6 +34,8 @@ A股帮是一个本地优先的 A 股投研桌面工具：行情看板、策略�
 
 本软件是投研辅助工具，不构成投资建议。内置策略为公开演示用途，历史回测结果不代表未来收益。实盘交易请自行判断风险。
 
+Windows 版安装包通过 [SignPath Foundation](https://signpath.org/) 的免费开源代码签名计划进行签名。
+
 ## 开源说明
 
 桌面外壳基于 DeepSeek Harness（MIT）构建，相关许可见仓库内 `LICENSE-DSH.txt` 与 `THIRD_PARTY_NOTICES.md`。
