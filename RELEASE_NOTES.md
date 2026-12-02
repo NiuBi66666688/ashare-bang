@@ -7,8 +7,8 @@
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| A股帮-公开版-0.3.3.exe | 368.8 MB | 554277896c6db80c4e150da2de1c2fab5185cafd6479ffc46f64adf3f0b0fe21 |
-| A股帮-公开版-源码-0.3.3.zip | 0.34 MB | 863EAA3C470E74FAE03ED26EDD29EC080339DCF1F0DD9A604EAA96E45CABF903 |
+| AShareBang-0.3.3-setup.exe | 368.8 MB | 554277896c6db80c4e150da2de1c2fab5185cafd6479ffc46f64adf3f0b0fe21 |
+| AShareBang-0.3.3-source.zip | 0.34 MB | 5aEA1A0F605B6988AAD73543F65D3C38D41FF029C3057461025436DD50F52FDE |
 
 ## 这是什么
 
@@ -27,6 +27,7 @@ A股帮是一个本地优先的 A 股投研桌面工具：行情看板、策略�
 ## 已知问题
 
 - 内置演示策略为 MA20 均线趋势，仅用于演示回测与选股流程。
+- 安装包未做代码签名，Windows 首次运行可能出现 SmartScreen 提示，选择"更多信息 → 仍要运行"即可。
 - 部分环境下控制台会打印一条 IPC 拒绝日志，不影响界面功能。
 
 ## 免责声明
