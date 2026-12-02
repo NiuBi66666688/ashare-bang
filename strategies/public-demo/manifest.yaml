@@ -1,0 +1,73 @@
+# 公开演示策略：均线趋势突破
+# 这是开源版内置策略，不包含任何个人策略参数或私有数据。
+id: public-demo
+name: 公开均线趋势演示
+version: 0.1.0
+author: A股帮开源社区
+description: >
+  公开技术分析演示：以收盘价站上 20 日均线、且 5 日均线高于 20 日均线作为趋势条件，
+  不包含个人交易风格、私有公式或真实账户数据。
+min_data_tier: L1
+
+required_fields:
+  - daily_kline
+  - index_daily
+
+optional_fields:
+  - sector_rank
+  - fund_flow
+  - minute_kline
+  - chip_concentration
+  - hot_rank
+
+scenarios:
+  - review
+  - diagnose
+  - monitor
+
+params_schema:
+  price_max:
+    type: number
+    default: 50.0
+    label: 股价上限（元）
+  float_mv_max:
+    type: number
+    default: 500
+    label: 流通市值上限（亿）
+  turnover_min:
+    type: number
+    default: 5
+    label: 成交额下限（亿）
+  exclude_st:
+    type: boolean
+    default: true
+    label: 排除 ST
+  board:
+    type: string
+    default: all
+    label: 板块范围
+    enum: [main, all]
+  top_n:
+    type: number
+    default: 10
+    label: 输出数量
+
+scoring:
+  dimensions:
+    trend: 40
+    volume: 30
+    size: 15
+    fundamental: 15
+  stars:
+    three: 80
+    two: 60
+    one: 40
+  factor_clusters:
+    trend: [均线多头, 20日新高]
+    volume: [放量, 量价齐升]
+    size: [小市值, 低价]
+
+output:
+  top_n: 10
+  disclaimer: standard_v1
+  required_sections: [策略, 数据, 结论, 风险, 声明]

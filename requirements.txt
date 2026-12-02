@@ -1,0 +1,13 @@
+# A股帮 运行依赖（Python 3.12+）
+# 安装：pip install -r requirements.txt
+#
+# 说明：akshare 仅用于历史日线，其余行情走新浪 L1 与 iFinD，
+# 因此它是可选的；不装 akshare 时回测会提示数据不可用，其它功能正常。
+
+pandas>=2.2,<4
+numpy>=1.26,<3
+requests>=2.31,<3
+PyYAML>=6.0,<7
+
+# 可选：历史日线
+akshare>=1.16,<2

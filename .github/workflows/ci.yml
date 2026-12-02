@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: 单元测试 (Python ${{ matrix.python-version }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: 安装依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+
+      - name: 运行测试
+        run: python -m pytest tests -q -p no:warnings
+
+  privacy:
+    name: 隐私与快照检查
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖
+        run: python -m pip install pyyaml
+
+      - name: 源码不得包含本机路径或邮箱
+        shell: pwsh
+        run: |
+          # 与 tools/release_check.py 同源的检测逻辑，CI 里独立跑一遍
+          $patterns = @(
+            'C:\\Users\\[A-Za-z0-9._-]+',
+            '[A-Za-z0-9._%+-]+@qq\.com'
+          )
+          $hits = @()
+          Get-ChildItem -Recurse -File -Include *.py,*.js,*.json,*.yml,*.yaml,*.md,*.ps1,*.cmd,*.nsi |
+            Where-Object { $_.FullName -notmatch '\\\.git\\' } |
+            ForEach-Object {
+              $text = Get-Content $_.FullName -Raw -ErrorAction SilentlyContinue
+              foreach ($p in $patterns) {
+                if ($text -and $text -match $p) {
+                  $hits += ($_.FullName + ' :: ' + $p)
+                }
+              }
+            }
+          if ($hits.Count -gt 0) {
+            Write-Host '::error::发现疑似隐私内容'
+            $hits | ForEach-Object { Write-Host $_ }
+            exit 1
+          }
+          Write-Host '隐私检查通过'
+
+  syntax:
+    name: 语法检查
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python 语法
+        run: |
+          python -m pip install --upgrade pip
+          python -c "import pathlib, py_compile, sys; files=[p for p in pathlib.Path('.').rglob('*.py') if '.git' not in p.parts]; [py_compile.compile(str(p), doraise=True) for p in files]; print(f'{len(files)} files OK')"
+
+      - name: PowerShell 语法
+        shell: pwsh
+        run: |
+          $failed = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { Write-Host "::error file=$($_.Name)::$($errors[0].Message)"; $failed = 1 }
+          }
+          if ($failed) { exit 1 }
+          Write-Host 'PowerShell 语法通过'

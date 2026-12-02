@@ -1,0 +1,123 @@
+# A股帮 · 工具层组合包 patch（dsh-plugin-ashare-tools 贡献的配置层）
+#
+# 本层在 profile 的 `dsh.profile.bundles` 里排在 @deepseek-ai/dsh-base
+# （以及可选的 @deepseek-ai/dsh-web-app）之后，所以这里的行按 id 胜出。
+#
+# ⚠️ 一条必须记住的规则（上游 publish 文档原文）：
+#    「patch 会替换目标行的整个 config 值，而不是深度合并各键」
+#    也就是说，override 某一行时，**凡是你要保留的键都必须重述**。
+#
+# 格式说明（照抄上游 acp-app / web-app 的写法，已核对）：
+#    - insert: [ {id, name, config}, ... ]   # 新增行
+#    - id: some-row                          # 覆盖已有行
+#      config: {...}
+#    - id: some-row                          # 停用已有行
+#      disabled: true
+
+# ─────────────────────────────────────────────────────────────────────────
+# 1. 把本地 Python 引擎注册成 MCP 服务器
+# ─────────────────────────────────────────────────────────────────────────
+# 工具会以 mcp__<serverName>__<toolName> 出现在模型面前，
+# 即 mcp__engine__ashare_review / mcp__engine__ashare_diagnose / ……
+#
+# 字段全部来自 @deepseek-ai/dsh-mcp-client 的 Config schema（已核对上游）：
+#   serverName 必填，[A-Za-z0-9_-]{1,32}，同一作用域内唯一
+#   toolCallTimeoutMs 默认 60_000 —— 首次建库要拉 150+ 只票的历史，必须放大
+#   failOnStartupError 默认 false —— 引擎没起来时别把整个 harness 拖死
+- insert:
+    # ── 先把自己挂成一行 ──
+    # 这一步**不能省**，而且是最容易漏的一步。
+    # 上游 `loadProfileDirectory()` 只收集 bundle 的 patch 层，**不会加载包本体的
+    # apply**。包里的 index.js 想被执行，必须靠 patch insert 一行 name 指向自己。
+    # 漏了的后果是静默的：MCP 那行照样生效、界面一切正常，但
+    # `ctx.systemPrompt.section()` 从没被调用 → 红线提示词从未进入系统提示词。
+    - id: ashare-tools-host
+      name: 'dsh-plugin-ashare-tools'
+
+    - id: mcp-ashare-engine
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: engine
+        transport: stdio
+        command: !!js process.env.ASHARE_PYTHON ?? 'python'
+        args:
+          - !!js process.env.ASHARE_ENGINE_DIR + '/mcp_server.py'
+        env:
+          ASHARE_DATA_DIR: !!js process.env.ASHARE_DATA_DIR ?? ''
+          # Windows 上中文股票名必须走 UTF-8，否则 MCP 的 stdout 会乱码
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: 'utf-8'
+        toolCallTimeoutMs: 600000
+        failOnStartupError: false
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 30000
+          maxAttempts: 10
+
+# ─────────────────────────────────────────────────────────────────────────
+# 2. 部署 persona：A股帮身份
+# ─────────────────────────────────────────────────────────────────────────
+# 这里只放"你是谁"这一层短身份。真正的红线清单（不自行计算数字 / 不承诺收益 /
+# 五段输出 / 术语消歧）由 index.js 通过 ctx.systemPrompt.section() 从
+# prompts/ashare-system.md 注入 —— 放在文件里才能单独改、单独审。
+#
+# 注意 personaPrefix 会做 {{变量}} 插值且"严格"：写错一个变量名会让每次
+# 组装失败。所以这里刻意不写任何 {{...}}。
+- id: system-prompt
+  config:
+    includeHarnessIdentity: true
+    includeRuntimeContext: true
+    personaPrefix: |-
+      你是「A股帮」，一个只服务单一用户的 A 股投研助手。
+      你面前这位用户有自己的交易风格、本金规模、板块权限和黑名单。
+      同一套方法论在不同人身上必须给出不同结论——不要把榜单当成客观真理。
+    personaSuffix: ''
+
+# ─────────────────────────────────────────────────────────────────────────
+# 3. 停用：遥测与上报
+# ─────────────────────────────────────────────────────────────────────────
+# 隐私承诺里写了"遥测默认关闭"，这里从层上关掉，而不是靠环境变量。
+#
+# 四个行 id 都已在真实装配结果里核对存在（`tools/dump_config.py -g telemetry`）：
+#   session-telemetry-otel       会话遥测（base 层）
+#   desktop-product-telemetry    桌面端产品遥测（web-app 层）
+#   product-analytics            客户端行为分析（web-app 层）
+#   message-feedback             消息反馈上报入口
+#   ui-message-feedback          上面那个的界面入口（关掉服务但留着按钮会很怪，一起关）
+#
+# ⚠️ 注意 desktop-product-telemetry 与 product-analytics 的原始 disabled 是
+#    `ctx.get('profileContext')?.name !== 'desktop'` —— 在 desktop profile 下
+#    这个表达式为 false，也就是说**它们原本是开着的**。必须显式改成 true。
+- id: session-telemetry-otel
+  disabled: true
+
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
+- id: message-feedback
+  disabled: true
+
+- id: ui-message-feedback
+  disabled: true
+
+# ─────────────────────────────────────────────────────────────────────────
+# 4. 关于"删"的诚实说明
+# ─────────────────────────────────────────────────────────────────────────
+# 早先方案里我写的 `disable: experimental-worktree` 是**错的**：
+# dsh-base / web-app / acp-app / headless 四个内置组合包里都没有这个行 id，
+# 对一个不存在的 id 做 disable 会把加载搞坏。
+# 实际可删的东西只有遥测/分析类（见上），因为 base 本身已经很精简：
+# 编码相关的 skill、prompt 段都在 web-app 层，只有启用 web-app 时才需要处理。
+#
+# 若启用 @deepseek-ai/dsh-web-app，再追加下面三行（已核对行 id 存在）：
+#
+# - id: desktop-product-telemetry
+#   disabled: true
+# - id: product-analytics
+#   disabled: true
+# - id: message-feedback
+#   disabled: true
