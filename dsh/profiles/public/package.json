@@ -1,0 +1,19 @@
+{
+  "name": "dsh-profile-ashare-public",
+  "private": true,
+  "version": "0.3.3",
+  "dependencies": {
+    "dsh-plugin-ashare-tools": "link:../../plugins/ashare-tools",
+    "dsh-plugin-ashare-panel": "link:../../plugins/ashare-panel"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-plugin-ashare-tools",
+        "dsh-plugin-ashare-panel"
+      ]
+    }
+  }
+}

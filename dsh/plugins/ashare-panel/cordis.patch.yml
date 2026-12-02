@@ -1,0 +1,12 @@
+# A股帮面板 · 组合包 patch
+#
+# 只有一行：**把自己挂成一行**。
+#
+# 为什么必须写这一行：上游 `loadProfileDirectory()` 只收集 bundle 的 patch 层，
+# **不会加载包本体的 apply**。包里的 lib/index.js（负责随应用拉起面板数据服务）
+# 想被执行，只能靠 patch insert 一行 name 指向自己。
+#
+# 漏了不会报错，是静默失效：界面看起来一切正常，只是面板永远显示「连不上数据服务」。
+- insert:
+    - id: ashare-panel-host
+      name: 'dsh-plugin-ashare-panel'

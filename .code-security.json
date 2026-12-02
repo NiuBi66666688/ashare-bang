@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "exclude": [
+    "asar_out/**",
+    "tmp/**",
+    "data/**",
+    "reports/**",
+    "node_modules/**",
+    ".git/**",
+    ".code-security/**"
+  ],
+  "ignore": [
+    {
+      "ruleId": "SEC-304",
+      "file": "backend/app/core/license.py",
+      "reason": "Ed25519 公钥与 KDF 参数是公开材料，不是私钥/凭证"
+    },
+    {
+      "ruleId": "SEC-304",
+      "file": "backend/app/core/release.py",
+      "reason": "占位符常量 REPLACE_WITH...，不是真实密钥"
+    },
+    {
+      "ruleId": "SEC-008",
+      "file": "backend/app/ledger/db.py",
+      "reason": "SET 子句只由固定白名单列名拼接，所有值走 ? 参数化"
+    }
+  ]
+}

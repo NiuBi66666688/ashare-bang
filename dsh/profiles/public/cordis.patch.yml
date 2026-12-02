@@ -1,0 +1,45 @@
+# A股帮发行版 profile · 自己的 patch 层
+#
+# 层顺序（上游 publish 文档「加载顺序」）：
+#   1. dsh.profile.bundles 里各组合包的 patch，按列表顺序
+#   2. 本文件
+#   3. $DSH_HOME/cordis.patch.yml（各 profile 共享的机器本地偏好）
+#   4. 每个 --patch <path> overlay，按 argv 顺序
+#
+# 本文件优先级高于组合包，用来钉"发行版级"默认值。
+# 改完先 `dsh --profile ashare-bang --dump-config` 看层，再启动。
+#
+# ⚠️ 再次提醒：override 会整体替换该行的 config，要保留的键必须重述。
+
+# ── 工作目录：报告、账本、缓存、persona.yaml 都落在 ASHARE_DATA_DIR ─────────
+- id: working-directory
+  config:
+    defaultDirectory: !!js process.env.ASHARE_DATA_DIR ?? process.cwd()
+
+# ── 沙箱：文件写操作限定在 A股帮数据目录内 ─────────────────────────────────
+# base 默认是 workspace-write + process.cwd()；这里把根换到数据目录，
+# 免得 agent 把笔记写到 DSH 的启动目录里。
+- id: sandbox-policy
+  config:
+    mode: workspace-write
+    workspaceRoot: !!js process.env.ASHARE_DATA_DIR ?? process.cwd()
+
+# ── 审批：一律要确认 ───────────────────────────────────────────────────────
+# 个人金融工具，宁可多点一次确认，也不要 agent 自己决定删文件/改持仓记录。
+# 这一行固定成 'ask'，不受 DSH_PERMISSION_MODE 环境变量影响。
+- id: approval
+  config:
+    policy: ask
+
+# ── 默认模型：故意不覆盖 ───────────────────────────────────────────────────
+# base 已经写了 { provider: deepseek-official, model: deepseek-flash }。
+# 上游目录里实际出现过的模型 id 只有 deepseek-flash 与 deepseek-v4-flash，
+# 我没有看到 deepseek-chat —— 早先方案里写的那个 id 是错的，会把启动搞挂。
+# 所以这里继承 base，模型由用户在「设置 → 模型」里选。
+#
+# 需要钉死时，取消注释并**同时重述 provider 与 model**（reasoningEffort 可省）：
+#
+# - id: agent-default-model
+#   config:
+#     provider: deepseek-official
+#     model: deepseek-v4-flash

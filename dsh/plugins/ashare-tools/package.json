@@ -1,0 +1,24 @@
+{
+  "name": "dsh-plugin-ashare-tools",
+  "version": "0.3.3",
+  "description": "A股帮工具层：把本地 ashare-engine（MCP）注册进 DSH，并注入红线提示词",
+  "type": "module",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "prompts"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.0 <0.3.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*"
+  },
+  "license": "MIT"
+}

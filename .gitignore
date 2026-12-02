@@ -1,0 +1,50 @@
+# ---- 密钥与授权：绝对不能进公开仓 ----
+keys/
+*.pem
+*.b64
+licenses/
+dist/
+*.dshb
+
+# ---- 本地数据 ----
+.local/
+data/
+!backend/app/data/
+!backend/app/data/*.json
+reports/
+*.db
+*.db-journal
+*.parquet
+*.csv
+!strategies/**/*.csv
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# ---- Node / DSH ----
+node_modules/
+.pnpm-store/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- 临时 ----
+.tmp_*/
+tmp/
+*.log
+
+# ---- 构建产物 ----
+asar_out/
+*.exe
+A股帮-安装程序-*.exe
+
+# ---- 本地安全扫描状态 ----
+.code-security/
+backup/
