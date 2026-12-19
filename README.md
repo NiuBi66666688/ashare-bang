@@ -4,7 +4,11 @@
 
 **本地优先的 A 股投研桌面工具。** 行情、选股、持仓、诊断、回测、策略市集与模拟交易收在一个窗口里，数据全部留在你自己电脑上。
 
-[下载安装包](../../releases/latest) · [使用说明](SETUP.md) · [发行记录](RELEASE_NOTES.md)
+[English](README.en.md) · [下载安装包](../../releases/latest) · [使用说明](SETUP.md) · [发行记录](RELEASE_NOTES.md)
+
+![A股帮 主界面](assets/screenshots/dashboard.png)
+
+首页把「新手导入」放在最上面，三步全部可以跳过：填自己的模型 API、接自己的数据源、连自己的券商。不填也能用行情、选股、持仓和回测。
 
 ---
 
@@ -21,6 +25,18 @@
 | 数据源 | 多路行情源健康度可视化，失败自动降级 |
 
 ---
+
+## 界面
+
+### 策略与策略市集
+
+![策略页](assets/screenshots/strategy.png)
+
+内置策略、市集里的第三方策略、以及自己写的策略本（YAML 契约 + Markdown 说明）在同一个页面管理。策略只描述口径与参数，不执行任意代码。
+
+### 今日榜单
+
+顶部三块是可选的一次性配置；下面是「今日推荐」与「金融自动化」——把盘前竞价、盘中扫描、盘后复盘排成定时任务，全部在本机调度。
 
 ## 技术栈
 
@@ -118,6 +134,22 @@ pip install -r requirements.txt
 ```
 
 详见 [SETUP.md](SETUP.md)。
+
+---
+
+## 工程实践
+
+这个项目的发布链路是脚本化的，不靠手工点：
+
+| 环节 | 脚本 | 作用 |
+|---|---|---|
+| 构建 | `tools/build_public_installer.py` | 同步引擎/后端/插件/策略 → 调 makensis → 产出安装包与 hash |
+| 打包 | `tools/build_app.py` | 解析并重写 ASAR header，替换品牌资源 |
+| 隐私 | `tools/public_release.py` | 白名单快照 + 扫描本机路径/邮箱/令牌，命中即失败 |
+| 预检 | `tools/release_check.py` | 校验快照完整性、安装包 hash、隐私模式、验收证据 |
+| 验收 | `tools/validate_public_install.ps1` | 在干净 Windows 上静默安装 → 启动 → 截图 → 隐私扫描 → 卸载 |
+
+预检是**证据驱动**的：只有存在与当前安装包 SHA256 匹配的验收日志（含 `PRIVACY_SCAN_OK`、`app_alive=True`）时，才输出"干净 Windows 验收通过"，否则明确提示未验收。
 
 ---
 
