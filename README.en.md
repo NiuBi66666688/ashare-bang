@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/NiuBi66666688/ashare-bang/actions/workflows/ci.yml/badge.svg)](https://github.com/NiuBi66666688/ashare-bang/actions/workflows/ci.yml)
 
-**A local-first desktop research tool for the Chinese A-share market.** Quotes, strategy-based screening, portfolios, single-stock diagnostics, backtesting, a strategy marketplace and paper trading — in one Windows application, with every byte of your data staying on your own machine.
+**A local-first AI agent for the Chinese A-share market.** Twenty domain tools sit on a local engine; the model decides which tool to call and how to explain the result, but never produces a number itself. Order placement is gated by A0–A4 authorisation levels. Quotes, screening, portfolios, diagnostics, backtesting, a strategy marketplace and paper trading live in one Windows application, with every byte of your data staying on your own machine.
 
 [中文](README.md) · [Download](../../releases/latest) · [Setup](SETUP.md) · [Release notes](RELEASE_NOTES.md)
 
@@ -11,6 +11,17 @@
 First launch puts the optional setup at the top. All three steps can be skipped: bring your own model API, your own data source, your own broker. Quotes, screening, portfolios and backtesting work without configuring anything.
 
 ---
+
+## Two ways in, one engine
+
+| Mode | Fits | What happens |
+|---|---|---|
+| Panels | When you know what you want | Seven tabs, direct manipulation, the model is never involved |
+| Chat | When you would rather describe it | Plain language in, the agent calls one of 20 MCP tools |
+
+Both routes hit the same local engine, so the numbers are identical — the model takes no part in any calculation. It only decides which tool to call and how to present the result.
+
+This is not a chat box bolted onto a desktop app: the agent can read your portfolio, run a backtest, screen by your strategy and fire conditional alerts. When an action would place an order, the A0–A4 authorisation level decides how far it may go.
 
 ## What it does
 
@@ -100,6 +111,7 @@ The shell only renders and dispatches. All business rules, data access and crede
 
 - Multiple providers side by side: Zhipu, Qwen, Tencent Hunyuan, DeepSeek, or any OpenAI-compatible endpoint
 - FinRAG: local retrieval with `[E1]` evidence numbering and conflict detection
+- Agent guardrails injected through the system prompt: never compute a figure yourself, never promise returns, and always answer about a stock in five sections — strategy, data, conclusion, risk, disclaimer
 
 **Security**
 
